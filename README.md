@@ -46,6 +46,36 @@ npm run dev
 
 Acesse **http://localhost:5173**. O frontend redireciona `/api` para a API em **http://localhost:5080**.
 
+## Mostrar na rede local (somente demonstração)
+
+O backend permanece restrito a `127.0.0.1:5080`. Um gateway Node, que
+serve o frontend compilado e encaminha chamadas `/api`, permite uma
+apresentação protegida por senha na **rede privada**, sem publicar a API na
+internet. O gateway bloqueia alterações nos bots simulados, mas permite
+pesquisas e backtests.
+
+1. Inicie a API em loopback: `TRADELAB_URLS=http://127.0.0.1:5080 dotnet run --project server/TradeLab.Api.csproj`.
+2. Compile o frontend: `cd client && npm run build`.
+3. Descubra o IPv4 privado do PC com `ip -4 -br addr` (por exemplo, `192.168.15.3`).
+4. Inicie o gateway na pasta `client` com uma senha temporária de pelo menos 12 caracteres:
+
+   ```bash
+   TRADELAB_LAN_HOST=192.168.15.3 \
+     TRADELAB_LAN_PASSWORD='crie-uma-senha-temporaria' npm run serve:lan
+   ```
+
+5. Pelo celular conectado à mesma rede, abra `http://192.168.15.3:5180`.
+   Informe usuário `demo` e a senha configurada. Ajuste o endereço ao IP real.
+
+O firewall Linux deve permitir TCP 5180 **somente da sua sub-rede**, nunca
+globalmente. Exemplo para uma rede `192.168.15.0/24` usando UFW:
+`sudo ufw allow from 192.168.15.0/24 to 192.168.15.3 port 5180 proto tcp`.
+Para revogar depois, execute `sudo ufw delete allow from 192.168.15.0/24 to 192.168.15.3 port 5180 proto tcp`.
+
+**Importante:** a conexão é HTTP, sem criptografia; use apenas em um Wi-Fi/LAN
+confiável e nunca encaminhe a porta pelo roteador. Pare o gateway após mostrar
+o aplicativo. O serviço não sobe automaticamente depois de desligar o PC.
+
 ## API
 
 | Método | Caminho | Finalidade |
