@@ -17,6 +17,7 @@ var checks = new (string Name, Action Check)[] {
     ("Kalman é causal e regressão do par confere", CheckPairs),
     ("Validação de parâmetros e ausência de reais", CheckQuantValidation),
     ("API sem autenticação só permite escutar em localhost", CheckLocalBinding),
+    ("Ranking em lote ignora futuro e calcula folds OOS independentes", CheckQuantBatchIsolation),
 };
 
 foreach (var (name, check) in checks) {
@@ -331,4 +332,45 @@ static void CheckLocalBinding() {
         "http://192.168.1.10:5080", "https://example.com:5080",
         "http://localhost:5080;http://0.0.0.0:5081", ""
     }) Must(!LocalBinding.IsLoopbackOnly(unsafeBind), $"O endereço público foi aceito: {unsafeBind}");
+}
+
+static void CheckQuantBatchIsolation() {
+    var settings = new QuantBatchRequest(
+        Symbol: "BTCUSDT", Interval: "1h", LookbackCandles: 1400,
+        TrainPercent: 60, Folds: 3, MaxCandidates: 20, Objective: "return");
+    var closePrices = Enumerable.Range(0, 1400)
+        .Select(i => 100m + 15m * (decimal)Math.Sin(i / 15.0) + i / 180m)
+        .ToArray();
+    var first = Synthetic(closePrices);
+    var changed = Synthetic(closePrices.Select((price, i) =>
+        i < 840 ? price : price * (i % 23 < 12 ? 0.55m : 1.55m)).ToArray());
+    var initial = QuantBatch.Run(first, "BTCUSDT", "1h", settings);
+    var afterChange = QuantBatch.Run(changed, "BTCUSDT", "1h", settings);
+    Must(initial.EvaluatedCandidates == 20 && initial.Results.Count == 20,
+        "Lote deve respeitar limite de 20 candidatos.");
+    Must(initial.TrainCandidateCount >= 20 && initial.Folds == 3,
+        "Grade e janelas de validação devem estar presentes.");
+    Must(initial.TrainEndTime == first[839].Time &&
+        initial.OosStartTime == first[840].Time,
+        "Separação de treino deve ocorrer antes da validação.");
+    Must(initial.Results.All(row => row.EvaluatedFolds == 3 && row.Folds.Count == 3 &&
+        row.Folds[0].ToTime < row.Folds[1].FromTime &&
+        row.Folds[1].ToTime < row.Folds[2].FromTime),
+        "As janelas OOS não podem se sobrepor.");
+    for (int i = 0; i < initial.Results.Count; i++) {
+        var a = initial.Results[i]; var b = afterChange.Results[i];
+        Must(a.Config == b.Config && a.TrainRank == b.TrainRank &&
+            a.TrainScore == b.TrainScore && a.TrainStats == b.TrainStats,
+            "Mudar só o futuro não pode mudar pontuação nem ranking de treino.");
+    }
+    Must(initial.Results.Zip(afterChange.Results).Any(item =>
+        item.First.CompoundedOosReturnPercent != item.Second.CompoundedOosReturnPercent),
+        "Mudar dados de teste deve afetar ao menos uma avaliação OOS.");
+    Must(initial.Warnings.Any(w => w.Contains("viés de seleção")),
+        "O comparador deve alertar sobre reutilização de dados OOS.");
+    bool invalid = false;
+    try {
+        QuantBatch.Validate(settings with { MaxCandidates = 1000 });
+    } catch (ArgumentException) { invalid = true; }
+    Must(invalid, "Rejeitar lotes descontrolados.");
 }

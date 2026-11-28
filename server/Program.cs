@@ -88,6 +88,13 @@ app.MapPost("/api/research/compare", async (QuantComparisonRequest request, Mark
         await market.HistoricalCandles(symbol, interval, request.LookbackCandles, ct), interval);
     return Results.Ok(QuantLab.Compare(history, symbol, interval, request.TrainPercent, configs));
 });
+app.MapPost("/api/research/batch", async (QuantBatchRequest request, MarketService market, CancellationToken ct) => {
+    QuantBatch.Validate(request);
+    var symbol = Rules.Symbol(request.Symbol);
+    var interval = Rules.Interval(request.Interval);
+    var history = await market.HistoricalCandles(symbol, interval, request.LookbackCandles, ct);
+    return Results.Ok(QuantBatch.Run(history, symbol, interval, request));
+});
 app.MapPost("/api/research/optimize", async (QuantOptimizationRequest request, MarketService market, CancellationToken ct) => {
     var symbol = Rules.Symbol(request.Symbol);
     var interval = Rules.Interval(request.Interval);

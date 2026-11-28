@@ -8,7 +8,7 @@ Aplicação experimental para analisar o mercado BTC/USDT Spot, criar estratégi
 - Analisa estratégias **SMA, EMA, RSI, reversão à média, rompimento ATR** e **pares Kalman** no Laboratório.
 - Executa backtests com taxas, spread sintético e slippage simulados; gera ordens na abertura após o candle que gerou o sinal.
 - Separa treino e teste cronologicamente; mostra retorno, drawdown, Sharpe, Sortino, Calmar, volatilidade, taxa de acerto e comparação com compra e manutenção.
-- O Laboratório também oferece **comparação de cinco estratégias, otimização de parâmetros, walk-forward e estudo de pares**. Consulte premissas no [manual técnico do motor](server/README.md).
+- O Laboratório oferece **comparação de cinco estratégias, Ranking em lote de dezenas de combinações, otimização de parâmetros, walk-forward e estudo de pares**. Consulte premissas no [manual técnico do motor](server/README.md).
 - Permite criar, iniciar, pausar e retomar **bots SMA e RSI** em paper trading, com saldo, posições e histórico fictícios. As demais estratégias continuam disponíveis no laboratório de pesquisa.
 - Mantém o modo de operação **paper**. Não existe integração para enviar ordens com dinheiro real nesta versão.
 
@@ -60,6 +60,7 @@ Acesse **http://localhost:5173**. O frontend redireciona `/api` para a API em **
 | GET | `/api/research/strategies` | Estratégias disponíveis |
 | POST | `/api/research/quant` | Backtest de SMA, EMA, RSI, reversão e ATR; treino/teste |
 | POST | `/api/research/compare` | Comparar estratégias fora da amostra |
+| POST | `/api/research/batch` | Varredura determinística de até 100 configurações; ranking exclusivo do treino e folds OOS |
 | POST | `/api/research/optimize` | Otimizar parâmetros apenas com dados de treino |
 | POST | `/api/research/walk-forward` | Validação temporal em folds sucessivos |
 | POST | `/api/research/pairs` | Pesquisa de pares com diagnóstico aproximado e Kalman |
@@ -67,10 +68,20 @@ Acesse **http://localhost:5173**. O frontend redireciona `/api` para a API em **
 ## Como usar o Laboratório
 
 1. Na barra lateral, entre em **Laboratório**.
-2. Escolha uma aba: **Backtest**, **Comparar**, **Otimizar**, **Walk-forward** ou **Pares**.
+2. Escolha uma aba: **Backtest**, **Comparar**, **Ranking em lote**, **Otimizar**, **Walk-forward** ou **Pares**.
 3. Para pesquisar **RSI**, escolha essa estratégia e ajuste período, limite de compra e limite de venda. Para **EMA**, selecione médias exponenciais; para ATR, configure rompimento, stop e risco.
 4. Escolha o par (BTC/USDT, ETH/USDT ou SOL/USDT), intervalo e quantidade de candles; clique em executar.
 5. Confira principalmente a aba **Teste fora da amostra**, os custos, o drawdown e as advertências do motor.
+
+### Comparar dezenas de configurações no Bitcoin
+
+1. Abra **Laboratório → Ranking em lote**. O padrão é **BTC/USDT, 4h, 2.400 candles, treino 60%, quatro janelas OOS**.
+2. Clique em **Executar comparação em lote**. O backend prepara até 100 configurações de SMA, EMA, RSI, reversão à média e rompimento ATR. A grade padrão contém 87 combinações distintas.
+3. O ranking é definido **apenas pelos dados de treinamento**, usando Sharpe, retorno ou Calmar, exigindo ao menos quatro trades fechados. As janelas posteriores não alteram a ordem do ranking.
+4. Filtre por família e estabilidade; selecione uma configuração para ver retornos, drawdown, Sharpe e número de trades em cada janela posterior.
+5. O rótulo **Consistência indicativa** exige trades suficientes, pelo menos 75% das janelas positivas, pior janela de pelo menos −8%, drawdown OOS máximo de 25%, retorno composto positivo e Sharpe mediano positivo. São **critérios heurísticos**, não evidência de lucro futuro.
+
+**Limite metodológico:** inspecionar dezenas de resultados OOS e escolher um deles contamina a independência desses dados para decisões futuras. Depois da pesquisa, uma estratégia selecionada precisa ser validada em **dados novos e realmente não utilizados**, por exemplo paper trading prospectivo. As carteiras de cada janela começam em caixa; o retorno composto é hipotético.
 
 ## Monitorar o RSI em dados ao vivo (somente simulação)
 
@@ -84,7 +95,7 @@ Em RSI 4h, pode demorar dias para aparecer uma compra ou venda. **Não há envio
 
 ## Verificação
 
-Na pasta `client`, execute `npm run build`, `npm run lint` e, com API/frontend em execução, `npm run test:smoke`. O teste usa Chromium instalado no sistema e percorre RSI, EMA, comparação, otimização, walk-forward e Kalman pelo navegador.
+Na pasta `client`, execute `npm run build`, `npm run lint` e, com API/frontend em execução, `npm run test:smoke`. O teste usa Chromium instalado no sistema e percorre RSI, EMA, comparação, ranking em lote, otimização, walk-forward e Kalman pelo navegador.
 
 Na pasta `server`, execute `dotnet run --project Specs/TradeLab.Specs.csproj` para validar o motor com casos determinísticos.
 

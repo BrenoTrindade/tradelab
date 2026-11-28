@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "test:smoke": "node tests/smoke.mjs",
+    "test:smoke": "node tests/smoke.mjs && node tests/batch.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

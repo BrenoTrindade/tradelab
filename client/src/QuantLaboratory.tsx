@@ -2,10 +2,11 @@ import { useState, useEffect, useRef } from 'react'
 import { createChart, AreaSeries, ColorType } from 'lightweight-charts'
 import type { UTCTimestamp } from 'lightweight-charts'
 import { Check, CircleHelp, FlaskConical, Play, RefreshCw, ShieldCheck, SlidersHorizontal, WandSparkles } from 'lucide-react'
+import BatchExplorer from './BatchExplorer'
 import './QuantLaboratory.css'
 
 type Strategy = 'sma' | 'ema' | 'rsi' | 'mean-reversion' | 'atr-breakout' | 'pairs-kalman'
-type Mode = 'backtest' | 'compare' | 'optimize' | 'walk-forward' | 'pairs'
+type Mode = 'backtest' | 'compare' | 'batch' | 'optimize' | 'walk-forward' | 'pairs'
 type Config = {
   strategy: Strategy; fastPeriod: number; slowPeriod: number; rsiPeriod: number; rsiBuy: number; rsiSell: number;
   meanPeriod: number; entryZ: number; exitZ: number; atrPeriod: number; breakoutPeriod: number;
@@ -31,6 +32,7 @@ const LABELS: Record<Strategy, string> = {
 const MODES: { id: Mode; label: string; subtitle: string }[] = [
   { id: 'backtest', label: 'Backtest', subtitle: 'Treino e teste' },
   { id: 'compare', label: 'Comparar', subtitle: 'Cinco estratégias' },
+  { id: 'batch', label: 'Ranking em lote', subtitle: 'Dezenas de testes' },
   { id: 'optimize', label: 'Otimizar', subtitle: 'Busca de parâmetros' },
   { id: 'walk-forward', label: 'Walk-forward', subtitle: 'Janelas sucessivas' },
   { id: 'pairs', label: 'Pares', subtitle: 'Kalman e regressão' },
@@ -152,9 +154,11 @@ export default function QuantLaboratory() {
         next = { mode, data: await post<Optimized>('/api/research/optimize', { ...common, config, objective }) }
       } else if (mode === 'walk-forward') {
         next = { mode, data: await post<Forward>('/api/research/walk-forward', { ...common, initialTrainPercent: trainPercent, config, objective, folds }) }
-      } else {
+      } else if (mode === 'pairs') {
         if (symbol === pairedSymbol) throw new Error('Selecione dois ativos diferentes para análise de pares.')
         next = { mode, data: await post<Pairs>('/api/research/pairs', { ...common, pairedSymbol, config: { ...config, strategy: 'pairs-kalman', meanPeriod: Math.max(20, config.meanPeriod) } }) }
+      } else {
+        throw new Error('Use a aba Ranking em lote para pesquisar dezenas de configurações.')
       }
       setResult(next); setSample('test')
     } catch (e) { setError(e instanceof Error ? e.message : 'Erro ao executar a pesquisa.') }
@@ -167,7 +171,7 @@ export default function QuantLaboratory() {
   return <div className="quant-lab">
     <div className="quant-mode-bar">{MODES.map(tab => <button key={tab.id} className={mode === tab.id ? 'active' : ''} type="button" onClick={() => selectMode(tab.id)}>
       <span>{tab.label}</span><small>{tab.subtitle}</small></button>)}</div>
-    <div className="quant-layout">
+    {mode === 'batch' ? <BatchExplorer/> : <div className="quant-layout">
       <section className="panel quant-config"><div className="panel-header"><div><div className="panel-overline">PESQUISA QUANTITATIVA</div><h2>Configurar análise</h2></div><SlidersHorizontal size={19}/></div>
         <div className="quant-config-body">
           <label className="quant-field"><span>Estratégia</span><select value={mode === 'pairs' ? 'pairs-kalman' : config.strategy} disabled={mode === 'pairs' || mode === 'compare'} onChange={e => change('strategy', e.target.value as Strategy)}>
@@ -205,9 +209,9 @@ export default function QuantLaboratory() {
           {result.mode === 'pairs' && <section className="panel quant-report-panel"><div className="quant-section-head"><h3>Diagnóstico estatístico</h3><span>{symbol.replace('USDT','')} / {result.data.pairedSymbol.replace('USDT','')}</span></div><div className="quant-stat-grid quant-summary"><Stat label="Correlação dos retornos" value={ratio(result.data.diagnostics.returnCorrelation)}/><Stat label="ADF (t aproximado)" value={ratio(result.data.diagnostics.adfLag1TStatistic)}/><Stat label="Estacionariedade sugerida" value={result.data.diagnostics.stationaritySuggested == null ? 'Indefinida' : result.data.diagnostics.stationaritySuggested ? 'Sim' : 'Não'}/></div><p className="quant-footnote">{result.data.diagnostics.interpretation}</p></section>}
           {report && <><div className="quant-sample-tabs"><button className={sample === 'test' ? 'active' : ''} onClick={() => setSample('test')}>Teste fora da amostra</button><button className={sample === 'train' ? 'active' : ''} onClick={() => setSample('train')}>Treinamento</button><button className={sample === 'full' ? 'active' : ''} onClick={() => setSample('full')}>Histórico completo</button></div><SampleView sample={report[sample]} title={sample === 'test' ? 'Validação fora da amostra' : sample === 'train' ? 'Treinamento histórico' : 'Resultado integral'} mode={sample === 'test' ? 'DADOS NÃO UTILIZADOS NA ESCOLHA' : 'SIMULAÇÃO HISTÓRICA'}/></>}
           {notes.length > 0 && <div className="quant-warnings"><CircleHelp size={18}/><div><strong>Alertas do motor de pesquisa</strong>{notes.map((note,i) => <p key={i}>{note}</p>)}</div></div>}
-          <div className="quant-disclaimer"><ShieldCheck size={17}/><div><strong>Resultados de pesquisa, sem execução real.</strong><p>Os bots na seção “Meus bots” continuam usando SMA nesta versão; EMA, RSI, ATR e Kalman estão disponíveis para análise e comparação no Laboratório. Desempenho histórico não prevê retorno futuro.</p></div></div>
+          <div className="quant-disclaimer"><ShieldCheck size={17}/><div><strong>Resultados de pesquisa, sem execução real.</strong><p>Os bots na seção “Meus bots” permitem SMA e RSI; EMA, ATR e Kalman continuam disponíveis para pesquisa no Laboratório. Desempenho histórico não prevê retorno futuro.</p></div></div>
         </div>}
       </div>
-    </div>
+    </div>}
   </div>
 }
