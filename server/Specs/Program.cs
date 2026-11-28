@@ -16,6 +16,7 @@ var checks = new (string Name, Action Check)[] {
     ("Walk-forward tem folds cronológicos sem sobreposição", CheckWalkForward),
     ("Kalman é causal e regressão do par confere", CheckPairs),
     ("Validação de parâmetros e ausência de reais", CheckQuantValidation),
+    ("API sem autenticação só permite escutar em localhost", CheckLocalBinding),
 };
 
 foreach (var (name, check) in checks) {
@@ -319,4 +320,15 @@ static void CheckQuantValidation() {
         "Proibir backtest descontrolado.");
     Must(Throws(() => QuantOptimization.ValidateObjective("future-profit")),
         "Não aceitar otimização de objetivos desconhecidos.");
+}
+
+static void CheckLocalBinding() {
+    Must(LocalBinding.IsLoopbackOnly("http://localhost:5080"), "localhost deve funcionar.");
+    Must(LocalBinding.IsLoopbackOnly("http://127.0.0.1:5080;https://[::1]:5443"),
+        "Somente loopback IPv4 e IPv6 deve funcionar.");
+    foreach (var unsafeBind in new[] {
+        "http://0.0.0.0:5080", "http://+:5080", "http://*:5080",
+        "http://192.168.1.10:5080", "https://example.com:5080",
+        "http://localhost:5080;http://0.0.0.0:5081", ""
+    }) Must(!LocalBinding.IsLoopbackOnly(unsafeBind), $"O endereço público foi aceito: {unsafeBind}");
 }

@@ -4,7 +4,16 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
-builder.WebHost.UseUrls(Environment.GetEnvironmentVariable("TRADELAB_URLS") ?? "http://localhost:5080");
+// API de pesquisa/paper trading sem login: nunca expor os endpoints diretamente
+// na rede. Uma publicação externa exige autenticação antes de mudar essa regra.
+var bindUrls = Environment.GetEnvironmentVariable("TRADELAB_URLS") ?? "http://localhost:5080";
+var configuredUrls = builder.Configuration["urls"];
+if (!LocalBinding.IsLoopbackOnly(bindUrls) ||
+    (!string.IsNullOrWhiteSpace(configuredUrls) && !LocalBinding.IsLoopbackOnly(configuredUrls)))
+    throw new InvalidOperationException(
+        "TradeLab sem autenticação deve escutar somente em localhost. " +
+        "Não publique esta API diretamente na internet.");
+builder.WebHost.UseUrls(bindUrls);
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase)));
 builder.Services.AddHttpClient<MarketService>(c => { c.BaseAddress = new Uri("https://data-api.binance.vision"); c.Timeout = TimeSpan.FromSeconds(12); });
 builder.Services.AddSingleton<PaperStore>();
@@ -147,6 +156,15 @@ record EquityPoint(long Time, decimal Equity);
 record SignalPoint(long Time, string Side, decimal Price);
 record BacktestStats(decimal InitialCapital, decimal FinalEquity, decimal ReturnPercent, decimal MaxDrawdownPercent, decimal WinRatePercent, int CompletedTrades, int TotalTrades, decimal BuyAndHoldPercent);
 record BacktestResult(BacktestStats Stats, List<EquityPoint> EquityCurve, List<BacktestTrade> Trades, List<Candle> Candles, List<SignalPoint> Signals);
+
+static class LocalBinding {
+    public static bool IsLoopbackOnly(string urls) {
+        var entries = urls.Split(';', StringSplitOptions.TrimEntries);
+        return entries.Length > 0 && entries.All(value =>
+            Uri.TryCreate(value, UriKind.Absolute, out var uri) &&
+            uri.Scheme is "http" or "https" && uri.IsLoopback);
+    }
+}
 
 static class Rules {
     public static string Symbol(string? symbol) {

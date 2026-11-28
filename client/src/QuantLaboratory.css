@@ -26,7 +26,7 @@
 .quant-sample-title h3{font-size:17px;margin:6px 0}.quant-sample-title small{font-size:10px;color:#92a4b0}
 .quant-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:16px}
 .quant-stat{border:1px solid #2a3b46;border-radius:9px;padding:15px 13px;background:#15212c;min-width:0}
-.quant-stat span{color:#96a7b2;font-size:10px;display:block}.quant-stat strong{display:block;font-family:Manrope,sans-serif;font-size:20px;letter-spacing:-1px;margin:9px 0 6px}
+.quant-stat span{color:#96a7b2;font-size:10px;display:block}.quant-stat strong{display:block;font-family:system-ui,sans-serif;font-size:20px;letter-spacing:-1px;margin:9px 0 6px}
 .quant-stat small{font-size:10px;color:#8496a4;display:block}.quant-up{color:#2bd3ac!important}.quant-down{color:#f27e8b!important}
 .quant-curve{border-top:1px solid #263542;border-bottom:1px solid #263542;margin-top:2px}.quant-equity-chart{width:100%}
 .quant-section-head{padding:17px 19px;display:flex;justify-content:space-between;align-items:center;gap:10px}.quant-section-head h3{font-size:13px}.quant-section-head span{font-size:10px;color:#8d9fa9}

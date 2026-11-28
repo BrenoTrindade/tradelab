@@ -18,6 +18,15 @@ Aplicação experimental para analisar o mercado BTC/USDT Spot, criar estratégi
 - SDK .NET 8.
 - Internet para obter os preços históricos públicos.
 
+## Segurança e privacidade
+
+- A API **não tem autenticação** e **bloqueia inicialização em interfaces de rede públicas**: só permite endereços de loopback (`localhost`, `127.0.0.1` e `::1`). É uma aplicação de pesquisa local, **não está pronta para ser publicada como serviço na internet**.
+- Não execute o Vite com `--host 0.0.0.0`, nem configure um proxy público para a API. Para acesso remoto no futuro, será necessário autenticação e autorização, HTTPS, limitação de requisições e controle de execução dos bots.
+- O estado dos bots em `server/data/` permanece local e está ignorado pelo Git; arquivos `.env`, chaves e certificados também estão ignorados.
+- A interface usa fontes do sistema e não precisa consultar provedores externos de fontes; dados de mercado são buscados no backend pela API pública da Binance.
+- Não existem ordens reais nesta versão, nem integração com chaves de negociação.
+- O GitHub Actions executa build, lint, auditoria de dependências e testes determinísticos quando há novos commits ou pull requests. Os testes completos de navegador devem ser executados localmente com frontend e backend ligados.
+
 ## Iniciar localmente
 
 Em um terminal:

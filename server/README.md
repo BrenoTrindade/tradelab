@@ -9,7 +9,7 @@ dotnet run --project TradeLab.Api.csproj
 dotnet run --project Specs/TradeLab.Specs.csproj
 ```
 
-API em `http://localhost:5080` por padrão; para testes isolados, configure `TRADELAB_URLS=http://localhost:5091`.
+API em `http://localhost:5080` por padrão; para testes isolados, configure `TRADELAB_URLS=http://localhost:5091`. A inicialização **rejeita configurações públicas** como `http://0.0.0.0:5080` ou `http://+:5080`: os endpoints ainda não têm autenticação. Não exponha o serviço diretamente (nem por proxy) sem implementar controles de acesso.
 
 ## Pesquisa histórica
 
