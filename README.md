@@ -25,7 +25,7 @@ Aplicação experimental para analisar o mercado BTC/USDT Spot, criar estratégi
 - O estado dos bots em `server/data/` permanece local e está ignorado pelo Git; arquivos `.env`, chaves e certificados também estão ignorados.
 - A interface usa fontes do sistema e não precisa consultar provedores externos de fontes; dados de mercado são buscados no backend pela API pública da Binance.
 - Não existem ordens reais nesta versão, nem integração com chaves de negociação.
-- O GitHub Actions executa build, lint, auditoria de dependências e testes determinísticos quando há novos commits ou pull requests. Os testes completos de navegador devem ser executados localmente com frontend e backend ligados.
+- Para verificar localmente: execute `npm ci && npm run lint && npm run build && npm audit --audit-level=moderate` em `client/` e `dotnet run --project server/Specs/TradeLab.Specs.csproj` na raiz. Para os testes de navegador, inicie frontend e backend e execute `npm run test:smoke` em `client/`. Não há execução automática no GitHub Actions.
 
 ## Iniciar localmente
 
