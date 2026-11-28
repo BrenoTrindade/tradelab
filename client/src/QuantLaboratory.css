@@ -1,0 +1,44 @@
+.quant-lab{min-width:0}.quant-mode-bar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin-bottom:18px}
+.quant-mode-bar button{display:flex;flex-direction:column;text-align:left;gap:5px;border:1px solid #283a45;background:#131f29;border-radius:9px;padding:13px 15px;color:#c5d4dc;min-width:0}
+.quant-mode-bar button:hover{border-color:#477468}.quant-mode-bar button.active{background:#173a33;color:#50e1ba;border-color:#2a8169}
+.quant-mode-bar button span{font-size:12px;font-weight:800}.quant-mode-bar button small{font-size:10px;color:#8196a1}
+.quant-layout{display:grid;grid-template-columns:minmax(285px,335px) minmax(0,1fr);gap:19px;align-items:start}
+.quant-config .panel-header{border-bottom:1px solid #24333e}.quant-config-body{display:flex;flex-direction:column;gap:15px;padding:19px}
+.quant-field{min-width:0;display:flex;flex-direction:column;gap:7px;font-size:11px;font-weight:700;color:#a3b4be}
+.quant-field input,.quant-field select{font-size:12px;width:100%;min-width:0;padding:10px 11px}
+.quant-field small{font-size:10px;color:#7a919c}.quant-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.quant-strategy-note{color:#92a8ae;background:#182d32;border:1px solid #2d4a48;border-radius:7px;font-size:11px;line-height:1.5;padding:11px}
+.quant-divider{height:1px;background:#2a3b45;margin:3px 0}.quant-check{display:flex;align-items:center;gap:9px;font-size:11px;color:#afc4ca}
+.quant-check input{accent-color:#27d3ac;width:15px;height:15px}.quant-help{display:flex;align-items:flex-start;gap:7px;background:#1b2c35;padding:12px;border-radius:8px;color:#a0b4bf;font-size:10px;line-height:1.6}
+.quant-help svg{flex:0 0 auto}.quant-run{width:100%}
+.quant-results{min-width:0}.quant-empty{min-height:520px;border:1px dashed #344953;background:#111c25;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:35px}
+.quant-empty-icon{display:grid;place-items:center;color:#30d4aa;width:66px;height:66px;border-radius:17px;background:#174337;margin-bottom:23px}
+.quant-empty h2{font-size:21px;margin:14px 0}.quant-empty p{max-width:420px;color:#8fa1ad;font-size:12px;line-height:1.8}
+.quant-capabilities{display:flex;flex-wrap:wrap;justify-content:center;gap:11px 18px;margin-top:15px}.quant-capabilities span{display:flex;align-items:center;gap:6px;color:#55d7b5;font-size:10px}
+.quant-error{display:flex;align-items:center;gap:9px;background:#3c232d;border:1px solid #85494a;color:#ffd8d5;border-radius:8px;padding:14px;margin-bottom:15px;font-size:12px}
+.quant-output-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
+.quant-output-heading h2{font-size:19px;margin-bottom:7px}.quant-output-heading small{font-size:11px;color:#8fa0ac}
+.quant-result-pill{font-size:10px;font-weight:800;color:#54d8b5;display:flex;align-items:center;gap:5px;background:#1c4037;border:1px solid #2a6652;padding:7px 9px;border-radius:7px;white-space:nowrap}
+.quant-sample-tabs{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}.quant-sample-tabs button{border:1px solid #30424d;color:#a3b5bf;background:#16232e;border-radius:8px;padding:10px 12px;font-size:11px;font-weight:700}
+.quant-sample-tabs button.active{background:#1a3e35;border-color:#3a816b;color:#4bdab5}
+.quant-sample{background:#111a24;border:1px solid #293a45;border-radius:11px;overflow:hidden}
+.quant-sample-title{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:21px;border-bottom:1px solid #24333e}
+.quant-sample-title h3{font-size:17px;margin:6px 0}.quant-sample-title small{font-size:10px;color:#92a4b0}
+.quant-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:16px}
+.quant-stat{border:1px solid #2a3b46;border-radius:9px;padding:15px 13px;background:#15212c;min-width:0}
+.quant-stat span{color:#96a7b2;font-size:10px;display:block}.quant-stat strong{display:block;font-family:Manrope,sans-serif;font-size:20px;letter-spacing:-1px;margin:9px 0 6px}
+.quant-stat small{font-size:10px;color:#8496a4;display:block}.quant-up{color:#2bd3ac!important}.quant-down{color:#f27e8b!important}
+.quant-curve{border-top:1px solid #263542;border-bottom:1px solid #263542;margin-top:2px}.quant-equity-chart{width:100%}
+.quant-section-head{padding:17px 19px;display:flex;justify-content:space-between;align-items:center;gap:10px}.quant-section-head h3{font-size:13px}.quant-section-head span{font-size:10px;color:#8d9fa9}
+.quant-trades{overflow-x:auto}.quant-trades table{width:100%;min-width:510px;font-size:11px}.quant-trades th{background:#182630;padding:12px 14px}.quant-trades td{padding:12px 14px}
+.quant-cost-note,.quant-footnote{font-size:10px;line-height:1.7;color:#9eafba;padding:14px 19px;margin:0}
+.quant-report-panel{margin-bottom:17px}.quant-summary{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 17px 17px}
+.quant-highlight{display:flex;align-items:flex-start;gap:12px;background:#173b33;border:1px solid #30795e;border-radius:9px;padding:16px;margin-bottom:16px;color:#43d6b0}
+.quant-highlight div{display:flex;flex-direction:column;gap:7px}.quant-highlight strong{font-size:12px;color:#def7ed}.quant-highlight span{font-size:11px;color:#b1d8ce}
+.quant-warnings{display:flex;align-items:flex-start;gap:10px;margin-top:15px;padding:16px;background:#3c3020;border:1px solid #6a5937;border-radius:9px;color:#f4c999}
+.quant-warnings strong{font-size:12px}.quant-warnings p{font-size:11px;color:#dcbf9a;line-height:1.7;margin:7px 0 0}
+.quant-disclaimer{display:flex;align-items:flex-start;gap:10px;margin-top:15px;padding:16px;background:#172e2d;border:1px solid #34534b;border-radius:9px;color:#7be0bb}
+.quant-disclaimer strong{font-size:12px}.quant-disclaimer p{font-size:11px;color:#a6c2b9;line-height:1.7;margin:5px 0 0}
+@media(max-width:1250px){.quant-layout{grid-template-columns:295px minmax(0,1fr)}.quant-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1050px){.quant-layout{grid-template-columns:1fr}.quant-config-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.quant-config-body>.quant-field:first-child,.quant-strategy-note,.quant-divider,.quant-help,.quant-run{grid-column:1/-1}.quant-mode-bar button{padding:11px 9px}.quant-mode-bar button small{font-size:9px}}
+@media(max-width:650px){.quant-mode-bar{display:flex;overflow-x:auto;padding-bottom:5px}.quant-mode-bar button{min-width:115px}.quant-config-body{display:flex}.quant-stat-grid{gap:8px}.quant-stat{padding:11px}.quant-stat strong{font-size:17px}.quant-result-pill{font-size:9px}.quant-output-heading h2{font-size:17px}.quant-empty{min-height:380px;padding:18px}}

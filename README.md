@@ -1,0 +1,86 @@
+# TradeLab — laboratório de trading automatizado
+
+Aplicação experimental para analisar o mercado BTC/USDT Spot, criar estratégias, executar backtests e observar bots com capital **100% fictício**. O aplicativo tem três espaços: **Dashboard**, **Laboratório de Estratégias** e **Bots**.
+
+## O que a primeira versão faz
+
+- Lê candles públicos da Binance e apresenta um gráfico de mercado; o endpoint não precisa de credenciais.
+- Analisa estratégias **SMA, EMA, RSI, reversão à média, rompimento ATR** e **pares Kalman** no Laboratório.
+- Executa backtests com taxas, spread sintético e slippage simulados; gera ordens na abertura após o candle que gerou o sinal.
+- Separa treino e teste cronologicamente; mostra retorno, drawdown, Sharpe, Sortino, Calmar, volatilidade, taxa de acerto e comparação com compra e manutenção.
+- O Laboratório também oferece **comparação de cinco estratégias, otimização de parâmetros, walk-forward e estudo de pares**. Consulte premissas no [manual técnico do motor](server/README.md).
+- Permite criar, iniciar, pausar e retomar **bots SMA e RSI** em paper trading, com saldo, posições e histórico fictícios. As demais estratégias continuam disponíveis no laboratório de pesquisa.
+- Mantém o modo de operação **paper**. Não existe integração para enviar ordens com dinheiro real nesta versão.
+
+## Pré-requisitos
+
+- Node.js 20.19+ (ou 22.12+) e npm.
+- SDK .NET 8.
+- Internet para obter os preços históricos públicos.
+
+## Iniciar localmente
+
+Em um terminal:
+
+```bash
+cd server
+dotnet run
+```
+
+Em outro terminal:
+
+```bash
+cd client
+npm install
+npm run dev
+```
+
+Acesse **http://localhost:5173**. O frontend redireciona `/api` para a API em **http://localhost:5080**.
+
+## API
+
+| Método | Caminho | Finalidade |
+| --- | --- | --- |
+| GET | `/api/market/candles?symbol=BTCUSDT&interval=1h&limit=400` | Histórico de preços OHLCV |
+| GET | `/api/overview` | Resumo da carteira simulada |
+| GET | `/api/bots` | Bots simulados |
+| POST | `/api/bots` | Criação de bot simulado |
+| PATCH | `/api/bots/{id}/status` | Pausar/retomar bot |
+| GET | `/api/trades` | Histórico de operações fictícias |
+| POST | `/api/backtests` | Simular estratégia de cruzamento SMA |
+| GET | `/api/research/strategies` | Estratégias disponíveis |
+| POST | `/api/research/quant` | Backtest de SMA, EMA, RSI, reversão e ATR; treino/teste |
+| POST | `/api/research/compare` | Comparar estratégias fora da amostra |
+| POST | `/api/research/optimize` | Otimizar parâmetros apenas com dados de treino |
+| POST | `/api/research/walk-forward` | Validação temporal em folds sucessivos |
+| POST | `/api/research/pairs` | Pesquisa de pares com diagnóstico aproximado e Kalman |
+
+## Como usar o Laboratório
+
+1. Na barra lateral, entre em **Laboratório**.
+2. Escolha uma aba: **Backtest**, **Comparar**, **Otimizar**, **Walk-forward** ou **Pares**.
+3. Para pesquisar **RSI**, escolha essa estratégia e ajuste período, limite de compra e limite de venda. Para **EMA**, selecione médias exponenciais; para ATR, configure rompimento, stop e risco.
+4. Escolha o par (BTC/USDT, ETH/USDT ou SOL/USDT), intervalo e quantidade de candles; clique em executar.
+5. Confira principalmente a aba **Teste fora da amostra**, os custos, o drawdown e as advertências do motor.
+
+## Monitorar o RSI em dados ao vivo (somente simulação)
+
+1. Na barra lateral, abra **Meus bots** → **Criar bot**, escolha **RSI**.
+2. Configure **BTC/USDT, 4h, RSI 14, compra 30, venda 70**, capital fictício de 10.000 USDT e alocação de 100%.
+3. Após criar, clique em **Iniciar bot**. O worker sincroniza o histórico ao ligar, sem realizar operações retroativas.
+4. O card mostra o RSI do último candle concluído, o último preço observado, o estado do bot e o próximo fechamento. A cada 30 segundos, o backend consulta os dados públicos da Binance. A operação simulada só é considerada se um candle recém-fechado gerar sinal válido; o preenchimento considera taxa de 0,1% e slippage de 5 bps.
+5. Use **Pausar bot** para interromper novas operações. A API precisa continuar rodando; o navegador pode ser fechado.
+
+Em RSI 4h, pode demorar dias para aparecer uma compra ou venda. **Não há envio de ordens reais.** O modo atual não modela book real de ofertas ou proteção de risco adequada para investimento.
+
+## Verificação
+
+Na pasta `client`, execute `npm run build`, `npm run lint` e, com API/frontend em execução, `npm run test:smoke`. O teste usa Chromium instalado no sistema e percorre RSI, EMA, comparação, otimização, walk-forward e Kalman pelo navegador.
+
+Na pasta `server`, execute `dotnet run --project Specs/TradeLab.Specs.csproj` para validar o motor com casos determinísticos.
+
+## Observações e limitações
+
+O modo de paper trading não reproduz completamente as condições de execução reais. O Laboratório modela taxas, spread **aproximado** e slippage, mas não reconstitui o livro de ofertas e a latência. O backtest histórico não prevê lucro futuro. O motor evita usar informações futuras do candle para gerar um sinal, mas a execução e os resultados permanecem aproximados. Antes de qualquer integração com ordens reais, serão necessários testes de robustez, controles rígidos de risco, proteção de credenciais e reconciliação de ordens e saldos.
+
+Esta aplicação é experimental e não constitui recomendação de investimento.

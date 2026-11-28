@@ -1,0 +1,21 @@
+client/node_modules/
+client/dist/
+client/.env.local
+client/.env.*.local
+# Credenciais e configurações locais
+.env
+.env.*
+!.env.example
+**/appsettings.Development.json
+**/appsettings.Local.json
+*.pem
+*.key
+*.p12
+*.pfx
+server/bin/
+server/obj/
+server/data/
+.DS_Store
+*.user
+*.suo
+*.log
