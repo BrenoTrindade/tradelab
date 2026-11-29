@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Activity, BarChart3, ChevronDown, CircleAlert, Layers, Play, RefreshCw, ShieldCheck } from 'lucide-react'
+import { Activity, BarChart3, ChevronDown, CircleAlert, Layers, Play, RefreshCw, ShieldCheck, SlidersHorizontal } from 'lucide-react'
 import './BatchExplorer.css'
 
 type Family = 'sma' | 'ema' | 'rsi' | 'mean-reversion' | 'atr-breakout'
@@ -128,15 +128,19 @@ export default function BatchExplorer() {
         <label>Configurações (máximo)<select value={maxCandidates} onChange={e => {setMaxCandidates(+e.target.value);reset()}}>
           <option value={20}>20</option><option value={40}>40</option><option value={60}>60</option><option value={90}>90</option><option value={100}>100</option>
         </select></label>
-        <label>Classificar treino por<select value={objective} onChange={e => {setObjective(e.target.value);reset()}}>
-          <option value="sharpe">Sharpe</option><option value="return">Retorno líquido</option><option value="calmar">Calmar</option>
-        </select></label>
-        <label>Capital (USDT)<input type="number" min={100} max={10000000} value={capital} onChange={e => {setCapital(+e.target.value);reset()}}/></label>
-        <label>Taxa por ordem (%)<input type="number" step=".01" min={0} max={2} value={fee} onChange={e => {setFee(+e.target.value);reset()}}/></label>
-        <label>Spread (bps)<input type="number" min={0} max={200} value={spread} onChange={e => {setSpread(+e.target.value);reset()}}/></label>
-        <label>Slippage (bps)<input type="number" min={0} max={200} value={slippage} onChange={e => {setSlippage(+e.target.value);reset()}}/></label>
-        <label className="batch-checkbox"><input type="checkbox" checked={variableSpread} onChange={e => {setVariableSpread(e.target.checked);reset()}}/> Spread variável simulado</label>
       </div>
+      <details className="batch-advanced"><summary><SlidersHorizontal size={16}/> Critérios e custos avançados <ChevronDown size={16}/></summary>
+        <div className="batch-form batch-advanced-grid">
+          <label>Classificar treino por<select value={objective} onChange={e => {setObjective(e.target.value);reset()}}>
+            <option value="sharpe">Sharpe</option><option value="return">Retorno líquido</option><option value="calmar">Calmar</option>
+          </select></label>
+          <label>Capital fictício (USDT)<input type="number" min={100} max={10000000} value={capital} onChange={e => {setCapital(+e.target.value);reset()}}/></label>
+          <label>Taxa por ordem (%)<input type="number" step=".01" min={0} max={2} value={fee} onChange={e => {setFee(+e.target.value);reset()}}/></label>
+          <label>Spread estimado (bps)<input type="number" min={0} max={200} value={spread} onChange={e => {setSpread(+e.target.value);reset()}}/></label>
+          <label>Slippage estimado (bps)<input type="number" min={0} max={200} value={slippage} onChange={e => {setSlippage(+e.target.value);reset()}}/></label>
+          <label className="batch-checkbox"><input type="checkbox" checked={variableSpread} onChange={e => {setVariableSpread(e.target.checked);reset()}}/> Spread variável simulado</label>
+        </div>
+      </details>
       <div className="batch-start">
         <div><ShieldCheck size={17}/><span>Sem ordens reais · SMA, EMA, RSI, reversão e ATR</span></div>
         <button className="primary-btn" onClick={() => void run()} disabled={busy}>
@@ -162,6 +166,7 @@ export default function BatchExplorer() {
         <div><span>Consistência indicativa</span><strong className={result.stableCandidates > 0 ? 'quant-up' : ''}>{result.stableCandidates}</strong><small>Critérios de estabilidade OOS</small></div>
         <div><span>Janelas fora da amostra</span><strong>{result.folds}</strong><small>Sem sobreposição</small></div>
       </div>
+      <div className="batch-metric-guide"><strong>Como interpretar:</strong> <span><b>Configurações</b> = regras simuladas</span><span><b>Aptas</b> = tiveram pelo menos 4 operações no treino</span><span><b>Consistência</b> = passaram em filtros adicionais nos testes posteriores, sem garantia de lucro</span></div>
       <div className="batch-guard"><CircleAlert size={20}/><div><strong>O ranking usa apenas o treino.</strong><p>As janelas posteriores servem para diagnóstico. Escolher um candidato após observar esses resultados também causa viés de seleção. Uma confirmação real exige dados novos, ainda não vistos.</p></div></div>
       <section className="panel batch-ranking">
         <div className="batch-ranking-head"><div><span className="panel-overline">AVALIAÇÃO DE ROBUSTEZ</span><h2>Ranking por desempenho no treinamento</h2><p>Selecione uma linha para examinar cada janela fora da amostra.</p></div><div className="batch-filters">

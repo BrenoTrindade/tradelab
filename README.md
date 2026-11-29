@@ -1,6 +1,6 @@
 # TradeLab — laboratório de trading automatizado
 
-Aplicação experimental para analisar o mercado BTC/USDT Spot, criar estratégias, executar backtests e observar bots com capital **100% fictício**. O aplicativo tem três espaços: **Dashboard**, **Laboratório de Estratégias** e **Bots**.
+Aplicação experimental para analisar o mercado BTC/USDT Spot, criar estratégias, executar backtests e observar bots com capital **100% fictício**. A interface oferece quatro espaços: **Início**, **Laboratório**, **Agentes de pesquisa** e **Meus bots**.
 
 ## O que a primeira versão faz
 
@@ -9,8 +9,17 @@ Aplicação experimental para analisar o mercado BTC/USDT Spot, criar estratégi
 - Executa backtests com taxas, spread sintético e slippage simulados; gera ordens na abertura após o candle que gerou o sinal.
 - Separa treino e teste cronologicamente; mostra retorno, drawdown, Sharpe, Sortino, Calmar, volatilidade, taxa de acerto e comparação com compra e manutenção.
 - O Laboratório oferece **comparação de cinco estratégias, Ranking em lote de dezenas de combinações, otimização de parâmetros, walk-forward e estudo de pares**. Consulte premissas no [manual técnico do motor](server/README.md).
+- O painel **Agentes de pesquisa** executa uma pesquisa em lote e interpreta a mesma resposta através de três leituras determinísticas: **Explorador** (treinamento), **Validador** (OOS) e **Risco** (drawdown/custos). Esses componentes **não são LLMs nem IA autônoma**; não criam, alteram ou iniciam bots e não têm acesso a ordens reais.
 - Permite criar, iniciar, pausar e retomar **bots SMA e RSI** em paper trading, com saldo, posições e histórico fictícios. As demais estratégias continuam disponíveis no laboratório de pesquisa.
 - Mantém o modo de operação **paper**. Não existe integração para enviar ordens com dinheiro real nesta versão.
+
+## Experiência de uso e interface
+
+O frontend utiliza **React, Mantine 9, Lucide e Lightweight Charts**. O arquivo `client/src/design-system.css` centraliza tokens e estilos de cartões, campos, tabelas, modais e navegação responsiva. O tema Mantine é configurado em `client/src/main.tsx`; as páginas compartilham a mesma tipografia, paleta clara e estados de interface.
+
+**Fluxo para começar:** na página **Início**, siga as três etapas: **Testar uma ideia** (Laboratório), **Analisar resultados** (Agentes) e **Acompanhar um bot** (Meus bots). Os modos e parâmetros mais complexos ficam em seções recolhíveis. Os indicadores mostram explicações curtas; abrir e fechar essas seções **não altera o cálculo do motor**.
+
+**Agentes:** abra **Agentes → Iniciar pesquisa**. Uma chamada `POST /api/research/batch` consulta o motor com BTC/USDT 4h, 2.400 candles, 60% de treino e quatro janelas OOS. As três leituras usam exatamente o mesmo relatório, com números verificáveis e SHA256 do conjunto de candles. **Nenhum agente aprende sozinho, conversa com um modelo de linguagem ou opera fundos**. A seleção de estratégias após observar o teste OOS ainda exige validação prospectiva nova.
 
 ## Pré-requisitos
 

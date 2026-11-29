@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { createChart, AreaSeries, ColorType } from 'lightweight-charts'
 import type { UTCTimestamp } from 'lightweight-charts'
-import { Check, CircleHelp, FlaskConical, Play, RefreshCw, ShieldCheck, SlidersHorizontal, WandSparkles } from 'lucide-react'
+import { Check, ChevronDown, CircleHelp, FlaskConical, Play, RefreshCw, ShieldCheck, SlidersHorizontal, WandSparkles } from 'lucide-react'
 import BatchExplorer from './BatchExplorer'
 import './QuantLaboratory.css'
 
@@ -98,12 +98,18 @@ function SampleView({ sample, title, mode }: { sample: Sample; title: string; mo
       <Stat label="Retorno líquido" value={signed(sample.stats.returnPercent)} sign={sample.stats.returnPercent} note={`Final: $ ${fmt(sample.stats.finalEquity)}`}/>
       <Stat label="Drawdown máximo" value={`${fmt(sample.stats.maxDrawdownPercent)}%`} note="Queda máxima"/>
       <Stat label="Sharpe" value={ratio(sample.risk.sharpeRatio)} note="Ajustado ao risco"/>
+      <Stat label="Operações concluídas" value={String(sample.stats.completedTrades)} note="Compras e vendas completas"/>
+    </div>
+    <details className="quant-more-results">
+      <summary>Ver métricas avançadas de risco e desempenho <ChevronDown size={16}/></summary>
+      <div className="quant-stat-grid">
       <Stat label="Sortino" value={ratio(sample.risk.sortinoRatio)} note="Risco de perdas"/>
       <Stat label="Calmar" value={ratio(sample.risk.calmarRatio)} note="Retorno / drawdown"/>
       <Stat label="Volatilidade anualizada" value={sample.risk.annualizedVolatilityPercent == null ? '—' : `${fmt(sample.risk.annualizedVolatilityPercent)}%`} />
       <Stat label="Acerto" value={`${fmt(sample.stats.winRatePercent)}%`} note={`${sample.stats.completedTrades} operações fechadas`}/>
       <Stat label="Comprar e manter" value={signed(sample.stats.buyAndHoldPercent)} sign={sample.stats.buyAndHoldPercent} note="Benchmark bruto"/>
-    </div>
+      </div>
+    </details>
     {!!sample.equityCurve.length && <div className="quant-curve"><div className="quant-section-head"><h3>Curva de patrimônio</h3><span>{sample.equityCurve.length} pontos</span></div><EquityChart points={sample.equityCurve}/></div>}
     <div className="quant-section-head"><h3>Execuções simuladas</h3><span>{sample.trades.length} ordens</span></div>
     <div className="quant-trades"><table><thead><tr><th>Data</th><th>Lado</th><th>Preço (USDT)</th><th>Quantidade</th><th>Taxa</th></tr></thead><tbody>
@@ -115,6 +121,7 @@ function SampleView({ sample, title, mode }: { sample: Sample; title: string; mo
 
 export default function QuantLaboratory() {
   const [mode, setMode] = useState<Mode>('backtest')
+  const [advancedOpen, setAdvancedOpen] = useState(false)
   const [config, setConfig] = useState<Config>({ ...DEFAULT })
   const [symbol, setSymbol] = useState('BTCUSDT')
   const [pairedSymbol, setPairedSymbol] = useState('ETHUSDT')
@@ -169,8 +176,12 @@ export default function QuantLaboratory() {
   const notes = result?.data.warnings ?? []
   const strategy = strategies.find(s => s.id === config.strategy)
   return <div className="quant-lab">
-    <div className="quant-mode-bar">{MODES.map(tab => <button key={tab.id} className={mode === tab.id ? 'active' : ''} type="button" onClick={() => selectMode(tab.id)}>
+    <div className="lab-intro"><div><span className="section-eyebrow">ESCOLHA O QUE VOCÊ QUER FAZER</span><h2>Comece por um teste simples</h2><p>Explore uma estratégia ou compare dezenas de regras. Os métodos mais técnicos estão em Análises avançadas.</p></div></div>
+    <div className="quant-mode-bar">{MODES.filter(tab => ['backtest','batch','compare'].includes(tab.id)).map(tab => <button key={tab.id} className={mode === tab.id ? 'active' : ''} type="button" onClick={() => selectMode(tab.id)}>
       <span>{tab.label}</span><small>{tab.subtitle}</small></button>)}</div>
+    <div className="lab-advanced-wrap"><button type="button" className="lab-advanced-toggle" onClick={() => setAdvancedOpen(v => !v)} aria-expanded={advancedOpen}>Análises avançadas <ChevronDown size={16}/></button>
+      {advancedOpen && <div className="quant-mode-bar quant-mode-advanced">{MODES.filter(tab => ['optimize','walk-forward','pairs'].includes(tab.id)).map(tab => <button key={tab.id} className={mode === tab.id ? 'active' : ''} type="button" onClick={() => selectMode(tab.id)}><span>{tab.label}</span><small>{tab.subtitle}</small></button>)}</div>}
+    </div>
     {mode === 'batch' ? <BatchExplorer/> : <div className="quant-layout">
       <section className="panel quant-config"><div className="panel-header"><div><div className="panel-overline">PESQUISA QUANTITATIVA</div><h2>Configurar análise</h2></div><SlidersHorizontal size={19}/></div>
         <div className="quant-config-body">
@@ -187,10 +198,12 @@ export default function QuantLaboratory() {
           {config.strategy === 'atr-breakout' && mode !== 'compare' && <><div className="quant-two"><NumberField label="Período ATR" min={2} max={100} value={config.atrPeriod} onChange={n => change('atrPeriod', n)}/><NumberField label="Janela rompimento" min={5} max={200} value={config.breakoutPeriod} onChange={n => change('breakoutPeriod', n)}/></div><div className="quant-two"><NumberField label="Multiplicador ATR" step={.5} min={.5} max={10} value={config.atrMultiplier} onChange={n => change('atrMultiplier', n)}/><NumberField label="Risco (%)" step={.25} min={.1} max={10} value={config.riskPercent} onChange={n => change('riskPercent', n)}/></div><label className="quant-check"><input type="checkbox" checked={config.useAtrSizing} onChange={e => change('useAtrSizing', e.target.checked)}/> Dimensionar posição pelo ATR</label></>}
           <div className="quant-divider"/>
           <div className="quant-two"><NumberField label="Candles históricos" min={400} max={3000} step={100} value={lookback} onChange={setLookback}/><NumberField label={mode === 'walk-forward' ? 'Treino inicial (%)' : 'Treino (%)'} min={50} max={85} value={trainPercent} onChange={setTrainPercent}/></div>
+          <details className="quant-more-settings"><summary>Custos e controles avançados <ChevronDown size={16}/></summary><div className="quant-advanced-content">
           <NumberField label="Capital inicial (USDT)" min={100} max={10000000} value={config.initialCapital} onChange={n => change('initialCapital', n)}/>
           <div className="quant-two"><NumberField label="Taxa (%)" min={0} max={2} step={.01} value={Number((config.feeRate * 100).toFixed(4))} onChange={n => change('feeRate', n / 100)}/><NumberField label="Slippage (bps)" min={0} max={200} value={config.slippageBps} onChange={n => change('slippageBps', n)}/></div>
           <div className="quant-two"><NumberField label="Spread base (bps)" min={0} max={200} value={config.spreadBps} onChange={n => change('spreadBps', n)}/><NumberField label="Alocação (%)" min={1} max={100} value={config.allocationPercent} onChange={n => change('allocationPercent', n)}/></div>
           <label className="quant-check"><input type="checkbox" checked={config.variableSpread} onChange={e => change('variableSpread', e.target.checked)}/> Spread variável simulado</label>
+          </div></details>
           {(mode === 'optimize' || mode === 'walk-forward') && <label className="quant-field"><span>Objetivo da otimização</span><select value={objective} onChange={e => setObjective(e.target.value)}><option value="sharpe">Maior Sharpe</option><option value="return">Maior retorno</option><option value="calmar">Maior Calmar</option></select></label>}
           {mode === 'walk-forward' && <NumberField label="Quantidade de folds" min={2} max={8} value={folds} onChange={setFolds}/>}
           <div className="quant-help"><CircleHelp size={15}/> Histórico dividido cronologicamente, com custos simulados e ordens na abertura seguinte ao sinal.</div>

@@ -40,6 +40,7 @@ try {
   assert(await page.getByText('RSI · Força relativa').count() > 0)
   console.log('PASS: comparação de cinco estratégias')
 
+  await page.getByRole('button', { name: 'Análises avançadas' }).click()
   await page.getByRole('button', { name: /Otimizar/ }).first().click()
   await page.getByRole('button', { name: 'Otimizar estratégia' }).click()
   await page.getByText('Configuração selecionada no treino').waitFor({ timeout: 60000 })
